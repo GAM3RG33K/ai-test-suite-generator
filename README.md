@@ -28,9 +28,15 @@ Open the target repository in your coding agent. Choose a prompt based on what y
 
 > $ai-test-suite-generator Plan checkout coverage using Given/When/Then examples. Include declined payments and retries. Do not install anything or run tests.
 
-**Run existing tests**
+**Run independent checks in isolation**
 
 > $ai-test-suite-generator Run-only QA for this repository. Reproduce failures and link each issue to evidence. Leave application code unchanged.
+
+## Compare before adopting
+
+Version 1.1 builds new tests in isolation. Legacy cases, fixtures and coverage do not guide generation. If files must move, the agent first verifies a backup outside the repository with the original relative paths. The original project stays intact throughout evaluation.
+
+After freezing the new suite, the agent measures the original separately. The graphical report shows matched coverage, gaps and verification failures. Incomplete runs cannot establish an overall gain. Choose to restore the original setup or keep the candidate. No choice leaves your original in place.
 
 ## What gets generated
 
@@ -46,7 +52,7 @@ Tests can live in their framework's native folders. Setup also updates agent ins
 
 ## How tools are selected
 
-The skill reads manifests, source, CI, project decisions and requirements. Existing compatible runners take precedence.
+The skill reads manifests, source, CI, project decisions and requirements. The candidate is derived from production code and requirements.
 
 | Target | Typical tools |
 | --- | --- |
