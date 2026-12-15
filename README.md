@@ -1,0 +1,73 @@
+# AI Test Suite Generator
+
+An MIT-licensed agent skill that reads your project, builds a test plan, writes executable tests and runs them. It gives the project a single command for future runs and keeps reports, screenshots and videos out of Git.
+
+Use it on its own or opt in through [AI Harness Generator](https://github.com/GAM3RG33K/ai-harness-generator) v3.1 or later.
+
+## Install
+
+Run from your project with Node.js and npm available.
+
+```sh
+npx skills add GAM3RG33K/ai-test-suite-generator
+```
+
+For a global install, append `-g`. For manual installation, put [SKILL.md](SKILL.md) in your agent's skills directory under `ai-test-suite-generator/`. Reload the agent if necessary.
+
+The agent needs access to the source, relevant context documents and a shell. Use a disposable test database and test accounts. The tools required depend on the application. No hosted test service is required.
+
+## Try it
+
+Open the target repository in your coding agent. Choose a prompt based on what you want to change.
+
+**Set up and run**
+
+> $ai-test-suite-generator Inspect this project and its docs. Set up the best-fit suite, run it and show me the full command, results and evidence.
+
+**Plan only**
+
+> $ai-test-suite-generator Plan checkout coverage using Given/When/Then examples. Include declined payments and retries. Do not install anything or run tests.
+
+**Run existing tests**
+
+> $ai-test-suite-generator Run-only QA for this repository. Reproduce failures and link each issue to evidence. Leave application code unchanged.
+
+## What gets generated
+
+| Path | Purpose |
+| --- | --- |
+| `test-suite/README.md` | Exact prerequisites, setup, full run, focused replay and cleanup |
+| `test-suite/plan.md` | Source references, strategy, environments and pending coverage |
+| `test-suite/cases.md` | Stable IDs, data, steps, expectations and links to tests |
+| `test-suite/run.*` | Entry point in a runtime the project already uses |
+| `test-suite/runs/<id>/` | Ignored reports, JSON results, logs and media |
+
+Tests can live in their framework's native folders. Setup also updates agent instructions, ignore rules, and existing CI where applicable. Review the diff before committing. Git ignore rules cannot remove previously tracked output.
+
+## How tools are selected
+
+The skill reads manifests, source, CI, project decisions and requirements. Existing compatible runners take precedence.
+
+| Target | Typical tools |
+| --- | --- |
+| Web | Playwright |
+| Android and iOS, native or hybrid | Maestro with a test build and device or simulator per platform |
+| Node.js, Python, Java | Node test runner, Jest or Vitest, pytest, JUnit |
+| OpenAPI services | Schemathesis and explicit business assertions |
+| Other software | Project-native tests or a supported simulator |
+
+iOS simulator runs require macOS and Xcode. Missing builds, credentials, services or devices are reported as blocked. Browser emulation does not establish mobile app coverage.
+
+## Development practices
+
+Combine TDD for test-first increments, DDD for domain invariants and BDD for observable scenarios. With TDD, the initial failure must demonstrate the missing behavior. Bring each increment back to green before handoff, even while the larger feature is in progress. A partial run, skipped test or flaky retry cannot certify the suite.
+
+Each defect report includes setup, steps, expected and observed behavior, impact, replay instructions and evidence where available. Keep run data private. Document every AI task in the harness progress log or the ignored standalone work log.
+
+## Validation and contributions
+
+Version 1.0 received a manual smoke test on a disposable Node.js HTTP service and Playwright browser client. An incorrect response failed both checks and returned a nonzero exit code. Restoring it passed both. Git excluded the run directory. Mobile and other backend stacks still need platform-specific validation.
+
+To contribute, include the project type, a minimal reproduction, expected behavior and the checks you ran. Keep credentials, customer data and raw run artifacts out of pull requests.
+
+[MIT License](LICENSE)
