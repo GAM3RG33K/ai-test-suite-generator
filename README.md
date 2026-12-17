@@ -60,9 +60,16 @@ The skill reads manifests, source, CI, project decisions and requirements. The c
 | Android and iOS, native or hybrid | Maestro with a test build and device or simulator per platform |
 | Node.js, Python, Java | Node test runner, Jest or Vitest, pytest, JUnit |
 | OpenAPI services | Schemathesis and explicit business assertions |
+| Native macOS | Swift Testing, XCTest, subprocess fixtures and XCUITest for app behavior |
 | Other software | Project-native tests or a supported simulator |
 
 iOS simulator runs require macOS and Xcode. Missing builds, credentials, services or devices are reported as blocked. Browser emulation does not establish mobile app coverage.
+
+## Coverage by production target
+
+Version 1.2 inventories the shipped targets before generating cases. The generated runner must flag missing modules and critical journeys, even when the selected tests pass. The agent expands the suite using its own coverage gaps before comparing with the original.
+
+For a macOS project, separate library, daemon, CLI, menu-bar app and packaging checks where applicable. Files missing from SwiftPM coverage are shown explicitly. Browser checks cover a companion website only. A missing native test host or an untested critical target blocks replacement.
 
 ## Development practices
 

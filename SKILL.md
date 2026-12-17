@@ -3,13 +3,13 @@ name: ai-test-suite-generator
 description: Independently design from scratch, compare and optionally adopt a project-specific automated test suite from source, docs and CI. Use for one-shot QA, test planning, executable TDD, DDD or BDD workflows, regression reports, bug reproduction and screenshot or video evidence across web, services, mobile and other software.
 license: MIT
 metadata:
-  version: "1.1.0"
+  version: "1.2.0"
   repository: https://github.com/GAM3RG33K/ai-test-suite-generator
 ---
 
 # AI Test Suite Generator
 
-Work from the target repository. This file is self-contained. No harness, plugin, hosted AI service or previous chat is required. Deliver working tests and a repeatable command. Documentation alone is incomplete.
+Work from the target repository. This skill is self-contained; the `references/` files ship with it. No harness, plugin, hosted AI service or previous chat is required. Deliver working tests and a repeatable command. Documentation alone is incomplete.
 
 ## 1. Select the operation
 
@@ -33,6 +33,14 @@ Treat the existing suite as opaque. Never read its cases, assertions, fixtures, 
 2. Map each package to runtime, supported platforms, user journeys, service dependencies, startup, readiness, test command, required variables by name, available devices and gaps. Distinguish observed behavior from intended behavior. Apply explicit owner decisions and project precedence. Record conflicting evidence and defer only ambiguous expectations. For code-only projects start with observable contracts. For specs alone plan pending cases and run only checks with real subjects.
 3. Check prerequisites in the exact runner environment, including browser launch, video encoder availability and device access. Initialize required results as BLOCKED so a setup error cannot omit a target from the report. Identify existing output paths before execution. Apply §5 first. Defer legacy execution to §9. Record versions, revision and dirty state, commands, discovered counts and setup errors. If prerequisites are missing, continue independent work and mark affected targets blocked. An empty project cannot earn an end-to-end pass.
 4. Prioritize data integrity, core journeys, known regressions and high-impact boundaries. Map each requirement to a stable case ID, source, priority, layer, environment, preconditions, synthetic data, numbered actions, observable expected results, cleanup and test file/name. Include failure and recovery paths, boundary values and relevant roles. Keep future behavior in the backlog until its slice begins.
+
+### Production target inventory and completion gate
+
+Before choosing a runner, enumerate every shipped target from the build graph and packaging scripts. Distinguish companion sites from the product. List target, production files, entry points, state transitions, dependencies, user journeys, failure modes and packaging checks in plan.md. Assign each source file to a behavior or justify why it is generated or non-executable. Link each required behavior to a case, runner and expected evidence. Snapshot the inventory before execution. Never use the list of files returned by a coverage tool as the inventory.
+
+Generate a machine-readable target matrix and enforce it in the full command. For each required target record expected and discovered case IDs, executed cases, assertion results, covered lines, eligible lines, omitted files and missing journeys. Reject empty targets, unexecuted cases, untested critical behavior, missing evidence and silently excluded files. A build, a single smoke test or an unrelated client cannot satisfy that gate. Report missing instrumentation separately from zero hits. For targets without line instrumentation, require direct behavioral evidence and mark the coverage limitation explicitly.
+
+Iterate on the candidate's own uncovered production behavior before freezing it. Add meaningful assertions for uncovered modules, errors and recovery. Continue until every in-scope module is exercised or has a documented blocker. Re-run all candidates after changes. Do not chase line hits with assertion-free calls. If a critical journey cannot run, deliver a partial evaluation and block replacement. Never read the legacy results during this phase.
 
 ## 3. Choose complementary practices
 
@@ -68,6 +76,8 @@ Implement the entry point in an available runtime. Resolve paths from the script
 
 ### Select tools from evidence
 
+Before committing to a runner or automation tool, confirm its current official guidance instead of relying on memory, the same way for every project type. When network access is allowed, prefer agent-friendly sources: a docs index (`llms.txt` or `llms-full.txt`), the `.md` form of a page, a docs MCP server or an `ask` endpoint, plus the project's source, changelog and release notes. Download into private run storage and confirm each page actually loaded. Reconcile with what is installed: local `--help`, man pages, lockfile versions and bundled docs win on disagreement, and a version mismatch goes into plan.md. If offline or a fetch fails, continue from installed-version help and disclose the gap. Never paste secrets, project source or user data into a docs query.
+
 | Surface | Candidate tools | Evidence |
 | --- | --- | --- |
 | Browser | Playwright Test, stable roles or test IDs, isolated contexts, supported browser matrix | Screenshots at milestones, video of critical demos and failures, trace and console diagnostics |
@@ -75,10 +85,28 @@ Implement the entry point in an available runtime. Resolve paths from the script
 | Python | pytest with project fixtures and framework client | Assertions, sanitized logs and runner report |
 | Java | Project Maven or Gradle wrapper with compatible JUnit and integration lifecycle | Unit and integration XML plus relevant logs |
 | HTTP API | Schemathesis for available OpenAPI contracts on an isolated service, explicit business assertions alongside it. Otherwise use native clients | Reproducible input, seed, minimized example, expected and actual status and body |
-| Native or hybrid Android and iOS | Maestro YAML per journey with shared flows and platform-specific app IDs, selectors and permissions | Maestro screenshots, command logs and flow recording or platform video |
+| Native or hybrid Android and iOS | Maestro YAML per journey with shared flows and platform-specific app IDs, selectors and permissions (see `references/maestro-use.md`) | Maestro screenshots, command logs and flow recording or platform video |
+| Native macOS, SwiftPM, AppKit or SwiftUI | Swift Testing or XCTest for logic, process fixtures for helpers and CLI, XCUITest for native UI when available | Per-target Swift coverage, process results, native screenshots and test result bundles |
 | CLI, libraries, workers, desktop, embedded or infrastructure | Native runner and real public interface, disposable sandbox or supported simulator | Output, exit status, state changes or device logs |
 
 For mobile, build and install the correct test variant on each supported platform. Select the emulator or simulator explicitly, verify backend reachability from it and reset only disposable app state. Use a compatible Mac and Xcode for iOS. Assert native and WebView transitions where applicable. Capture from before the action through the outcome, finalizing video even on failure. Track Android and iOS separately. A responsive browser check cannot stand in for an app run.
+
+For Maestro-driven mobile work, read `references/maestro-use.md` before the first run of a session and consult `references/maestro-mcp-details.md` for MCP tool parameters, measured timings and observed failure modes. Essential rules from them:
+
+- Refresh Maestro material by the same docs-first rule: index `https://docs.maestro.dev/llms.txt`, any page with `.md` appended (e.g. `https://docs.maestro.dev/get-started/maestro-mcp.md`), dynamic answers from `https://docs.maestro.dev/index.md?ask=<question>&goal=<goal>`, source and release notes at `https://github.com/mobile-dev-inc/maestro`. Re-check after any CLI upgrade, since the MCP tools ship inside the CLI.
+- Pre-flight first: list other Maestro processes, driver ports (iOS 22087, Android 7001), booted devices and free disk. Pick the device explicitly with `--device`; never let Maestro choose. Stop and ask when another session drives the needed device or disk is under 5 GB.
+- One Maestro process per platform at a time; other sessions' idle `maestro mcp` servers count. Never mix CLI and MCP on the same device in one phase: a finished CLI run tears down the iOS driver and later MCP calls fail with `Failed to connect to /127.0.0.1:22087`. Do not retry blindly (each retry spawns another xcodebuild); clean up only processes you started.
+- Use MCP for exploration (screenshot first, inline flows with an `appId:` + `---` header, `check_flow_syntax`) and the CLI for suites (`maestro test` with `-e`, tags, `--format junit`, `--debug-output`). `cheat_sheet` and `query_docs` need a Cloud API key; skip them and use the templates in the reference.
+- Bound every wait and run: explicit `timeout` on `extendedWaitUntil` and `scrollUntilVisible`, capped `repeat`, and `timeout <seconds>` around each CLI invocation. Pair negative asserts with a positive destination assert, and use exact anchored regex selectors.
+- Keep evidence in the kit: pass `--debug-output <kit>/debug --flatten-debug-output`, name screenshots after cases, and delete the `~/.maestro/tests/*` folders your runs created.
+
+### Native macOS projects
+
+- Inspect Package.swift and run `swift package describe --type json` in the isolated copy. Enumerate non-test targets, paths, sources and dependencies. For Xcode projects inspect available schemes, build settings and test plans. Derive the app bundle ID, helpers, supported OS, signing requirements and build steps from actual project metadata. Map SwiftPM-only app bundles even without an Xcode project.
+- Use Swift Testing or XCTest for library and state-model behavior. Exercise persistence across restarts, corrupted input, defaults, migrations and failure recovery using temporary storage and controlled clocks. For privileged helpers, inject simulated OS adapters. Test IPC via temporary sockets, lifecycle, simultaneous clients, timeouts, disconnects, cleanup and restoration. Never manipulate real host power settings, login items, installed apps or system services in a test run.
+- Build and exercise CLI entry points as subprocesses with captured stdout, stderr and status. Check valid and invalid commands, cancellation and unavailable-service behavior. Exercise packaging in isolation, verify bundle layout and smoke-test bundled helpers where supported.
+- For menu-bar apps exercise the native status item, menus, state changes, preferences and error recovery in an isolated test session. Use XCUITest with the actual bundle and a discovered or disposable UI test host when feasible. Capture screenshots and available video. If the host or permissions are absent, report BLOCKED. A browser or mobile flow cannot substitute.
+- For SwiftPM run `swift test --enable-code-coverage` and locate the actual coverage JSON using the build directory or supported toolchain flags. For Xcode enable code coverage on the chosen macOS scheme and inspect the result bundle with xccov. Normalize root-relative file paths, exclude test sources and reconcile the union of measured files with the production inventory per target. Record instrumented, zero-hit and absent files separately. Never assume a SwiftPM test binary links executable targets. Use separately instrumented executable runs where feasible. Keep unmatched targets outside numerical totals and display them beside those totals.
 
 ## 5. Keep run data out of Git
 
@@ -113,7 +141,7 @@ Run the documented setup and full entry point from the project root. Confirm int
 
 ## 9. Compare after final verification and ask before adoption
 
-Freeze and hash candidate definitions before opening any baseline report. Run the original setup separately on identical product inputs only for comparison. Never feed legacy findings back into candidate design. Keep both reports and any candidate export outside the project. Record discovery lists, command exit codes and failures independently. If no original suite exists, report baseline unavailable.
+Require the §2 production target gate for adoption. If it fails, label the comparison partial and keep the original setup. Freeze and hash candidate definitions before opening any baseline report. Run the original setup separately on identical product inputs only for comparison. Never feed legacy findings back into candidate design. Keep both reports and any candidate export outside the project. Record discovery lists, command exit codes and failures independently. If no original suite exists, report baseline unavailable.
 
 Show a graphical before/after report with paired bars on a common 0–100% scale, counts covered/eligible, percentage-point deltas, source scope, critical journey matrix and missed or lost coverage. Include line and branch coverage where supported. Count files omitted by instrumentation as uncovered only when their denominator is known. Never average package percentages or substitute passing-test counts. Mark failed runs, unequal denominators or incompatible metrics inconclusive. Label local gains and regressions separately. Claim overall improvement only with comparable complete measurements, a green candidate, greater coverage and no lost critical checks.
 
